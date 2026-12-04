@@ -7,6 +7,40 @@
 
     {% include "skill_matchmaker/_search_tabs.html" %}
 
+    <details class="post-filters">
+        <summary>Filter</summary>
+        <form method="get" action="{% url 'search_posts' %}">
+            <input type="hidden" name="q" value="{{ query }}">
+
+            <label for="filter-skill">Skill</label>
+            <select id="filter-skill" name="skill">
+                <option value="">All skills</option>
+                {% for skill in skills %}
+                    <option value="{{ skill.pk }}"{% if filters.skill == skill.pk|stringformat:'s' %} selected{% endif %}>{{ skill.name }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="filter-date">Date</label>
+            <select id="filter-date" name="date">
+                <option value="">Any time</option>
+                <option value="day"{% if filters.date == 'day' %} selected{% endif %}>Past day</option>
+                <option value="week"{% if filters.date == 'week' %} selected{% endif %}>Past week</option>
+                <option value="month"{% if filters.date == 'month' %} selected{% endif %}>Past month</option>
+            </select>
+
+            <label for="filter-location">Location</label>
+            <select id="filter-location" name="location">
+                <option value="">All locations</option>
+                {% for location in locations %}
+                    <option value="{{ location.pk }}"{% if filters.location == location.pk|stringformat:'s' %} selected{% endif %}>{{ location }}</option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Apply filters</button>
+            <a class="button" href="{% url 'search_posts' %}?q={{ query|urlencode }}">Clear filters</a>
+        </form>
+    </details>
+
     {% for post in posts %}
         <p>
             <a href="{{ post.get_absolute_url }}">{{ post.title }}</a>
@@ -20,11 +54,11 @@
     {% if is_paginated %}
         <p>
             {% if page_obj.has_previous %}
-                <a href="?q={{ query|urlencode }}&amp;page={{ page_obj.previous_page_number }}">Previous</a>
+                <a href="?q={{ query|urlencode }}{% if filters.skill %}&amp;skill={{ filters.skill|urlencode }}{% endif %}{% if filters.date %}&amp;date={{ filters.date|urlencode }}{% endif %}{% if filters.location %}&amp;location={{ filters.location|urlencode }}{% endif %}&amp;page={{ page_obj.previous_page_number }}">Previous</a>
             {% endif %}
             Page {{ page_obj.number }} of {{ paginator.num_pages }}
             {% if page_obj.has_next %}
-                <a href="?q={{ query|urlencode }}&amp;page={{ page_obj.next_page_number }}">Next</a>
+                <a href="?q={{ query|urlencode }}{% if filters.skill %}&amp;skill={{ filters.skill|urlencode }}{% endif %}{% if filters.date %}&amp;date={{ filters.date|urlencode }}{% endif %}{% if filters.location %}&amp;location={{ filters.location|urlencode }}{% endif %}&amp;page={{ page_obj.next_page_number }}">Next</a>
             {% endif %}
         </p>
     {% endif %}
